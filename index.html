@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8">
-<title>Vernostné karty</title>
+<title>Šrajtofľa</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1f2023">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Karty">
+<meta name="apple-mobile-web-app-title" content="Šrajtofľa">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=2">
@@ -29,6 +29,9 @@ h1,h2,p{margin:0}
 dialog{border:0;padding:0;color:var(--ink);background:var(--panel)}
 dialog::backdrop{background:#0a0a0bb3}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* nápis v hlavičke: len písmená z názvu */
+@font-face{font-family:Nazov;src:url(data:font/woff2;base64,d09GMgABAAAAAAXMAA0AAAAACYQAAAV5AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAG4EmBmAAZBEICokIh3gBNgIkAyALEgAEIAWDVAcgDAcb/gcoLgpjY2b0kxwqle1ziqGQix/5/ONZf1+SMgM47RA4EJuF0VlJbXf3w+jinAdSE7r2RCiHlHZj4dV5+Dj1JRs4nItIOpaPzdVWIMKpYAva8xoVf/8T+MMOx///3n1s+8OOTw0w0kR+t7E2jrlBP0gEXxsTxxYIrMQixRTmBthB5IjX4/MoEICUC3/UJjmzENSzbqALFAa+B6zu0djXhQJsbAxKS6jWRP8QAScy0RLRkgQI6n9RlKDja/768QOKBE2EifcJiRDC+ISmOb7VoOpSdW/zOQEJITsUgsXEb/Jck6yAAASjIADAvYcgqI4QyqiuljAMzVJMQu37zVK2OSlY4JJoQe3/g0iIbkQFIAAwBCMABxQMVDpmgkYqxMhVG8wg/UYdmQ44vCRai/9Z7Q5bbLTWaqt+H8QuRJDQQp9XDABSgAXyAqgGu555xCgE1VLIrXo2xcDHwCzSx9m6hNdoNOzi0640r5Yu2gHFRiheSRepCX/SQx5SqUCJ8Ep1cFAfVoBGW3wNqesVqs1lTpSc9V8NU4rLRbfvQ/FIqrfoCeGvPrxKaP6Jug4/ZVlS2wnv06CCmHYdWcuOQfFc9RzoNY8BlHFQl9bAzStafB3MYAkN6ECtAd5CeC45zV+5cIHwT0NKzmrGjdUf6kMd+WR08cndvdlpE8Ul5mM7jCX77DClOJyUMDp68aj3yIUjvkhmHrKLr6ssN2613JR41a4Rf1LqAGt9cKU46+KXhbUV4ZFKqfRMT59OmuOMOp4lHnbK919GsnSoIv2BxFONvFK6KDvXq8I9PMqVPwsucjOal9xnlUVji9J32meYPStgLE3iHOw/NpcybPPS/IrM7oRip6OpkWnnsh7ZlDftD2uc1/fY8C9j/Xh927vWyYUNk4GxGRvibJL8k4/FFmXPC8/rv3FQ5prsLel9KjRys06H+n+YUhsvSn4T51Xl2eze4RmwtmFr5CxX5zgbbx95uVsOKzkakeFblj2mSN/omJG43H4iMbMnL7+ipqCkpbHULv13mVzpLFueHrbERXLWtVAelRPaqQeLj0ss71pcmplZUsw7x8TMci4tzswqKZ3lEk/LP+e8IrjOgHauO3qC33g/uTN+hc10XE5HbkV7bWlZS3uZl3F6eGZ2SE5Ha0/OaFKVf+onWW5u2exn52X55uBah71/zl/8m3L3xh+pOduUfy1Y9Kdy1+Yf6Fm6BbWWCdWGYYY96iTrSq7RJ8XaPKHawFp/yG6lx7zgEjx2LuEzm+UPYryqPA08Jr1cdnse8W33+rb1Q0fOU+ev+6ihtbOJTqLcscDQrkIx3ZdXmcNNJMc5jhRmZRVmBphm4Py2szZPFxThb3Pw1rZTJz3KrIpl8m2cl+2i8JLY4rRwT/9h/4ufuBW4hyaH1Rt5tizxcy2O4DpYG6s4k8bR1WdygL4fyu9yhbbFRQdqPb0mPc55THq5nSi7EuDh+4/yf2dZhM77l+kc8/uVxssM89pjKgqGanPaOxY0rtilWSB3NbJXOji8u3BTmuscAAAIgIifV92ja/QjfxOzYgDAB78GOwHAF2UHPtZ+kNki+BUIUQCAgOj2vwfA/MLJtoDYXydOt6MxXwhZ1qhF/Ro9F5ynoJudglFuiiAEIJbit8c+T6RcGsklAG4BHA5h5BaHokfNoYX6lMNwSmw4AlZJtFoofb9SrAEs5tAoVB7Eny9/ARwUUkmQBBzMwXFpLADJ5QA6icCDxPF5VMDhQmRaeDyYa8SHj2aa3q/18WrqAUtdAyBwSDCOxlHVBNg8rrr6BDpnoiLvFNd5kSh8Jo6jyZvvIegnQoo70d7Ydkq166UnCsV+JI4OArYSNyjCmraL0xoRguxzRDt3zFIAAAA=) format("woff2");unicode-range:U+61,U+66,U+6A,U+6F,U+72,U+74,U+13E}
+@font-face{font-family:Nazov;src:url(data:font/woff2;base64,d09GMgABAAAAAAMwAA0AAAAABYgAAALfAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyAGYAA0EQgKglyCUQE2AiQDEAsKAAQgBYNUByAMBxuRBCAuB2xjEtbDOIqmKaVwENup8nz5zTbCRhCtldV7sw9INhLRAYGMBbKJcAQSiBWwTHQ00fF2b7OB+EJ7f7QOyQo6uAqqq1S0V11qIbEam/OfWyJXzupyx6Zw6FxA8w0wEgc60gkdLROwAiwa9E3a7PGBnqjA8EHt1Zv4BZmlbvPfQaBMBy3YlGnh8SAiwX+AlD7EkJx8f24HPAMrG4rI6qySUlFUKM+AIoE81PSZUUHgHdmRnWf/GxQviicEJPl+9OBDhgIa8As0ENADJEkQq/5Lzr8TAuQov0I1SKAEGTYD+1CFCgzH5nWU9Tw7blyI9by9jz/QXXnWncCaP4j3vnoit7z3A9b8/HnoGdRBIu8czpU3iqQzYRp226w7lgv4I9j96shPhO1+a2+7hfi9Z+LEgVW6G7XLBglJm5fx496G3acUtjRM44Q76uzlTaM0TV1/HK9Uf2UmOWyKnZlRq1NEcHi5XbxtobmHqdTUtn+but7NOMxlHDaN9Xz8u2GvSbRwdbFvna7hqYkp0gocivpfg02Ai5XZnLdv0fpgh020jZP1x/k9YdlapxEDVOw6R6VuTxN3w8Hgy93pMX5urrF+QcsH3/QVdF97lQ/Nfux6sWv0oTJ67VVQ+CkbgqFY5nPgNQAs+X/6W4zDECYtUa38sbLa/WuJEvDxS30AfDrL4c3fH6WL64AiGQiKF/0DSv/xp6V0jwAApOyI9bmJVGDk83kYkpNKbCFg0bMRby/BL1IpHvElQ51HMlPlPVkwwi8y6YsOMtcW4/6nRfpiET8EUjUaTxEcC7FlzZYdJB6uAOInB4mWg8FThoBEoxGKFcjDQnxwWDgCjYEYw7FYJIYrK1aK8LBwnFyW8hDKWMlHyEMrQMrBQ7NQiFCOxbCS174rOWTCcsBvFKtAEU6pHDQblqxZs+EmSJQoQdyMOxZ7SMSHskQFaAFCKBebTW3g8qPQ/yK0r8Xb5wT6AQAA) format("woff2");unicode-range:U+160}
 </style></head><body>
 <style>
 .app{min-height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;padding:22px 16px max(16px,env(safe-area-inset-bottom))}
@@ -84,7 +87,7 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 .star[aria-pressed=true] svg,#vfav[aria-pressed=true] svg{fill:currentColor}
 </style>
 <main class="app">
-<div class="head"><h1>Vernostné karty</h1><button class="main" id="plus" aria-label="Pridať kartu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
+<div class="head"><div><h1>Šrajtofľa</h1><p>Vernostné karty vždy po ruke</p></div><button class="main" id="plus" aria-label="Pridať kartu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
 <div id="tools"><input id="q" type="search" placeholder="Hľadať" aria-label="Hľadať" autocomplete="off" hidden><select id="sort" aria-label="Zoradenie"><option value="az">Podľa abecedy</option><option value="new">Podľa pridania</option><option value="use">Často používané</option></select></div>
 <div class="chips" id="cats" role="group" aria-label="Kategória" hidden></div>
 <button class="line" id="logob2" hidden></button>
@@ -250,6 +253,41 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 <h2 id="btitle"></h2><p id="btext"></p>
 <button class="main" id="again">Odfotiť znova</button><button class="line" id="pick">Vybrať z fotiek</button><button class="line" id="man">Zadať číslo ručne</button><button id="bclose">Zrušiť</button>
 </div></dialog>
+<style>
+/* ---- vzhľad Peňaženka ---- */
+:root{--lea:linear-gradient(#4a4c54,#34353b);--sew:2px dashed #c3c4ca80;--edge:inset 0 1px 0 #ffffff33}
+body{background:#1f2023 radial-gradient(120% 420px at 50% 0,#35363c,#1f2023) no-repeat}
+.app{padding-top:0}
+/* hlavička je chlopňa, plus je patentka */
+.head{position:relative;margin:0 -16px 6px;padding:24px 26px 30px 28px;border-radius:0 0 34px 34px;background:var(--lea);box-shadow:0 10px 22px #0008,inset 0 -1px 0 #ffffff26}
+.head::after{content:"";position:absolute;inset:-4px 9px 9px;border:var(--sew);border-top:0;border-radius:0 0 26px 26px;pointer-events:none}
+.head h1{font:400 41px/1.1 Nazov,Figtree,serif;letter-spacing:.01em;color:#f7f7f8;text-shadow:0 2px 0 #1b1c1f,0 -1px 0 #ffffff40}
+.head p{margin-top:3px;font-size:15px;color:#d2d3d8}
+#plus{width:54px;height:54px;color:#1f2023;background:radial-gradient(circle at 36% 28%,#fff,#cfd0d6 48%,#8f9199);box-shadow:0 0 0 5px #2a2b30,0 0 0 6px #ffffff2e,0 4px 8px 4px #0006,inset 0 -2px 3px #0004,inset 0 2px 2px #fff}
+#plus:active{transform:scale(.94)}
+/* karty zasunuté vo vreckách */
+#list li.cap{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+#list li:not(.cap){margin:-30px 10px 0}
+#list li.cap+li,#list li:not(.cap):first-child{margin-top:0}
+#list li.end+li.cap+li{margin-top:26px}
+#list li .card{height:104px;padding-top:12px;border-radius:16px 16px 0 0;box-shadow:0 -5px 12px #0006,inset 0 1px 0 #ffffff59}
+#list li.end .card{height:136px;border-radius:16px 16px 0 0}
+#list li .star{top:12px}#list li .under,#list li.end .under{height:74px;border-radius:16px 16px 0 0}
+#list li .card em{margin-top:9px}
+#list li.end::after{content:attr(data-lab);position:absolute;left:-10px;right:-10px;bottom:-6px;height:64px;padding:0 24px;border-radius:6px 6px 24px 24px;background:var(--lea);box-shadow:0 -4px 10px #0007,var(--edge),0 8px 18px #0005;outline:var(--sew);outline-offset:-9px;color:#ececef;font-size:16px;font-weight:700;display:grid;place-items:center;z-index:2;pointer-events:none}
+#list li.end{height:136px}#list li.end.moved .card{height:84px}
+#count{padding-top:10px}
+/* otvorená karta vytiahnutá z peňaženky */
+#view{background:#1f2023 radial-gradient(120% 60% at 50% 0,#3b3c43,#1f2023);color:var(--ink)}
+#view>div{width:100%;max-width:560px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 16px 0}
+#vhead{border-radius:22px 22px 0 0;padding-bottom:20px;box-shadow:inset 0 1px 0 #ffffff59}
+#code{flex:none;min-height:120px;background:#fff;color:#111;text-align:center;padding:26px 8px 6px}
+#num{background:#fff;color:#111;padding-bottom:26px;border-radius:0 0 22px 22px;box-shadow:0 16px 22px -10px #000a}
+#vinfo{padding-top:18px}
+#vact{padding:20px 0 18px}#vact button{background:#3f4047;color:#fff}#vact button.main{background:var(--btn);color:var(--btnink)}
+#vcoup{flex:1;align-content:start;margin:0 -8px;border:0;border-radius:6px 6px 0 0;background:linear-gradient(#4a4c54,#303137);box-shadow:0 -6px 14px #0006,var(--edge);outline:var(--sew);outline-offset:-9px;padding:26px 22px max(28px,env(safe-area-inset-bottom))}
+#vcoup>button{background:var(--btn);color:var(--btnink)}
+</style>
 <div id="undo" role="status" hidden><span>Vymazané</span><button id="undob">Vrátiť späť</button></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden aria-label="Odfotiť kartu">
 <input id="gal" type="file" accept="image/*" hidden aria-label="Vybrať fotku karty">
@@ -483,7 +521,7 @@ function draw(){
   const full=groups.filter(q=>q[1].length),ids=full.flatMap(q=>q[1].map(([i])=>i)),rows=[];
   for(const[title,items]of full){
     if(full.length>1||title!=='Ostatné karty')rows.push(el('li',{className:'cap',textContent:title}));
-    items.forEach(([id,c],i)=>rows.push(row(id,c,ids,i===items.length-1)));
+    items.forEach(([id,c],i)=>rows.push(row(id,c,ids,i===items.length-1)));rows.at(-1).dataset.lab=full.length>1||title!=='Ostatné karty'?title:cat?CATS[cat]:'Moje karty';
   }
   $('count').hidden=!all.length;$('count').textContent=hit.length<all.length?hit.length+' z '+all.length+' kariet':many(all.length);
   openRow=null;$('tip').hidden=!all.length||!!S.tip;
