@@ -53,6 +53,7 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 #empty svg{width:min(78%,300px);margin:0 auto 10px}
 #empty h2{font-size:23px;font-weight:800}
 #none{padding:24px 0}
+#count{font-size:15px;font-weight:600;color:var(--soft);text-align:center;padding:4px 0}
 #stat{font-size:14px;color:var(--soft);text-align:center;padding:16px 0 4px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #plus{flex:none;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
@@ -95,6 +96,7 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 <h2 id="eh">Pridaj prvú kartu</h2><p id="ep">Ťukni na plus vpravo hore, alebo si prenes karty zo zálohy.</p><button class="line" id="restore0">Obnoviť zo zálohy</button>
 </section>
 <p id="stat" role="status"></p>
+<p id="count" hidden></p>
 </main>
 
 <style>
@@ -135,10 +137,10 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 </div></dialog>
 
 <style>
-#edit,#busy,#menu,#logos,#quick{width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:94%;overflow:auto}
-#edit::before,#busy::before,#menu::before,#logos::before,#quick::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto -8px}
+#edit,#busy,#menu,#logos,#quick,#multi,#take{width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:94%;overflow:auto}
+#edit::before,#busy::before,#menu::before,#logos::before,#quick::before,#multi::before,#take::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto -8px}
 form{display:grid;gap:16px;padding:20px 16px max(20px,env(safe-area-inset-bottom))}
-form h2,#busy h2,#menu h2,#logos h2,#quick h2{font-size:25px;font-weight:800;line-height:1.15}
+form h2,#busy h2,#menu h2,#logos h2,#quick h2,#multi h2,#take h2{font-size:25px;font-weight:800;line-height:1.15}
 .top{display:flex;justify-content:space-between;align-items:center}.top button{margin-right:-10px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
 label textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;padding:10px 12px;font:400 17px/1.4 Figtree,system-ui,sans-serif;resize:vertical}
@@ -160,7 +162,17 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 #prev svg{max-width:100%;height:68px}#prev.sq svg{height:120px}
 #msg{color:var(--err);font-weight:600}#msg:empty{display:none}
 .acts{display:grid;gap:8px}#del{color:var(--err)}
-#busy>div,#menu>div,#logos>div,#quick>div{display:grid;gap:12px;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+#busy>div,#menu>div,#logos>div,#quick>div,#multi>div,#take>div{display:grid;gap:12px;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+#multi>div,#take>div{padding-bottom:0}
+.pickl{list-style:none;margin:0;padding:0}
+.pickl li+li{border-top:1px solid #ffffff1f}
+.pickl label,.pickl .got{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 2px;font-size:17px;font-weight:600}
+.pickl span{flex:1;overflow-wrap:anywhere}.pickl small{font-size:14px;font-weight:400;color:var(--soft)}
+.pickl input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--btn)}
+.pickl .logo{width:40px;height:40px}
+.foot{position:sticky;bottom:0;display:grid;gap:8px;margin:0 -16px;padding:12px 16px max(20px,env(safe-area-inset-bottom));background:var(--panel);box-shadow:0 -1px 0 #ffffff1f}
+.foot p:empty,#tktext:empty{display:none}
+#shnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 8px}#shnav button{background:#ececef;color:#111}
 #undo{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;width:min(92%,420px);display:flex;align-items:center;justify-content:space-between;background:#f1f1f2;color:#1f2023;border-radius:14px;padding:4px 4px 4px 16px;z-index:5;box-shadow:0 4px 18px #0008}#undo button{color:#0a4fc4}
 #lgwho{display:flex;align-items:center;gap:14px;border-radius:16px;padding:14px;background:var(--c);color:var(--t);font-size:23px;font-weight:800}
 #lgwho span{overflow-wrap:anywhere}
@@ -179,7 +191,7 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 </style>
 <dialog id="share" class="full" aria-labelledby="shname"><div>
 <div id="shead"><h2 id="shname"></h2><p id="shtext">Na druhom telefóne otvor túto aplikáciu, ťukni na plus a Skenovať kartu.</p></div>
-<div id="sqr"></div><button id="shclose">Hotovo</button>
+<div id="sqr"></div><div id="shnav"><button id="shprev">Predošlý kód</button><button id="shnext">Ďalší kód</button></div><button id="shclose">Hotovo</button>
 </div></dialog>
 <dialog id="live" class="full" aria-label="Skenovanie karty"><video id="vid" playsinline muted></video><div>
 <p id="ltext">Namier kameru na kód</p><div id="frame"></div>
@@ -205,12 +217,25 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 </form></dialog>
 <dialog id="menu" aria-labelledby="mtitle"><div>
 <h2 id="mtitle">Pridať kartu</h2>
-<button class="main" id="scan">Skenovať kartu</button><button class="line" id="mpick">Vybrať z fotiek</button><button class="line" id="add">Zadať číslo ručne</button><button class="line" id="logob">Doplniť logá</button><h2 class="sub">Záloha</h2>
+<button class="main" id="scan">Skenovať kartu</button><button class="line" id="mpick">Vybrať z fotiek</button><button class="line" id="add">Zadať číslo ručne</button><button class="line" id="logob">Doplniť logá</button><h2 class="sub">Zdieľanie</h2>
+<div class="two"><button class="line" id="mshare">Zdieľať viac kariet</button><button class="line" id="mtake">Prijať zo súboru</button></div><h2 class="sub">Záloha</h2>
 <div class="two"><button class="line" id="backup">Zálohovať</button><button class="line" id="restore">Obnoviť</button></div>
 <p id="bmsg" role="status"></p><button id="mclose">Zrušiť</button>
 </div></dialog>
 <dialog id="quick" aria-labelledby="qname"><div>
-<h2 id="qname"></h2><button class="main" id="qfav"></button><button class="line" id="qedit">Upraviť</button><button class="line" id="qshare">Zdieľať cez QR kód</button><button class="line" id="qcopy">Kopírovať číslo</button><button id="qclose">Zrušiť</button>
+<h2 id="qname"></h2><button class="main" id="qfav"></button><button class="line" id="qedit">Upraviť</button><button class="line" id="qshare">Zdieľať cez QR kód</button><button class="line" id="qmulti">Zdieľať viac kariet</button><button class="line" id="qcopy">Kopírovať číslo</button><button id="qclose">Zrušiť</button>
+</div></dialog>
+<dialog id="multi" aria-labelledby="mutitle"><div>
+<div class="top"><h2 id="mutitle">Zdieľať karty</h2><button id="muclose">Zrušiť</button></div>
+<button class="line" id="muall"></button>
+<ul class="pickl" id="mulist"></ul>
+<div class="foot"><p id="mumsg" role="status"></p><button class="main" id="muqr">Ukázať QR kód</button><button class="line" id="mufile">Poslať ako súbor</button></div>
+</div></dialog>
+<dialog id="take" aria-labelledby="tktitle"><div>
+<div class="top"><h2 id="tktitle">Prijať karty</h2><button id="tkclose">Zrušiť</button></div>
+<p id="tktext" role="status"></p>
+<ul class="pickl" id="tklist"></ul>
+<div class="foot"><button class="main" id="tkmore">Skenovať ďalší kód</button><button class="main" id="tkadd"></button></div>
 </div></dialog>
 <dialog id="logos" aria-labelledby="lgtitle"><div>
 <div class="top"><h2 id="lgtitle">Logá kariet</h2><button id="lgend">Hotovo</button></div>
@@ -375,13 +400,16 @@ function put(id,v){if(v)S.cards[id]=v;else delete S.cards[id];keep();draw();stat
 navigator.storage?.persist?.().catch(()=>{});
 
 /* ---- záloha ---- */
+async function send(f){
+  if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});
+  const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+}
 $('backup').onclick=async()=>{
   const n=Object.keys(S.cards).length;if(!n)return $('bmsg').textContent='Zatiaľ nemáš čo zálohovať.';
   const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
   const f=new File([JSON.stringify({app:KEY,version:2,sort:S.sort||'az',cards:S.cards})],'karty-zaloha-'+day+'.json',{type:'application/json'});
   try{
-    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
-    else{const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+    await send(f);
     S.bak=Date.now();keep();status();$('bmsg').textContent='Záloha je pripravená. Uložené položky: '+n+'.';
   }catch(e){if(e.name!=='AbortError')$('bmsg').textContent='Zálohu sa nepodarilo vytvoriť.'}
 };
@@ -401,15 +429,17 @@ $('bfile').onchange=async e=>{
   let n=0;
   try{
     const x=JSON.parse(await f.text());if(x.app!==KEY)throw 0;
+    if(x.share){const l=Object.values(x.cards).map(valid).filter(c=>c&&!isV(c));if(!l.length)throw 0;if($('menu').open)$('menu').close();got1=null;return offer(l)}
     for(const[id,c]of Object.entries(x.cards)){const v=/^k[a-z0-9]{8,20}$/.test(id)&&valid(c);if(v){S.cards[id]=v;n++}}
     if(!n)throw 0;
     if(['az','new','use'].includes(x.sort))S.sort=x.sort;
     keep();draw();status();if($('menu').open)$('menu').close();if(localOK)stat('Zo zálohy obnovené položky: '+n+'.');
-  }catch{const t='Toto nie je záloha kariet. Vyber súbor karty-zaloha.json.';$('bmsg').textContent=t;if(!$('menu').open)stat(t)}
+  }catch{const t='V tomto súbore nie sú karty. Vyber zálohu alebo súbor so zdieľanými kartami.';$('bmsg').textContent=t;if(!$('menu').open)stat(t)}
 };
 
 /* ---- zoznam ---- */
 let order=[],openRow=null;
+const many=n=>n+(n===1?' karta':n>1&&n<5?' karty':' kariet');
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3.1 1.1-6.4L2.800 9.600l6.4-.9z"/></svg>';
 $('vfav').innerHTML=STAR;
 const added=id=>parseInt(id.slice(1,9),36)||0; // čas pridania je v id karty
@@ -455,6 +485,7 @@ function draw(){
     if(full.length>1||title!=='Ostatné karty')rows.push(el('li',{className:'cap',textContent:title}));
     items.forEach(([id,c],i)=>rows.push(row(id,c,ids,i===items.length-1)));
   }
+  $('count').hidden=!all.length;$('count').textContent=hit.length<all.length?hit.length+' z '+all.length+' kariet':many(all.length);
   openRow=null;$('tip').hidden=!all.length||!!S.tip;
   $('list').replaceChildren(...rows);
   const miss=all.filter(([,c])=>!c.logo).length;$('logob').hidden=!miss;$('logob').textContent=$('logob2').textContent='Doplniť logá ('+miss+')';$('logob2').hidden=!miss||!!S.lg;
@@ -527,10 +558,86 @@ const TAG='VK1:';
 function share(id){
   const c=S.cards[id];if(!c)return;
   const t=TAG+JSON.stringify([c.name,c.no,c.fmt,colorOf(c),c.own===2?2:0]);
-  $('shname').textContent=c.name;
-  if(new Blob([t]).size>1500)$('sqr').textContent='Kód tejto karty je na zdieľanie príliš dlhý.';else show($('sqr'),t,'qr');
+  pages=[t];page=0;$('shname').textContent=c.name;$('shtext').textContent=HOW;turn();
+  if(size(t)>1500)$('sqr').textContent='Kód tejto karty je na zdieľanie príliš dlhý.';
   $('share').showModal();
 }
+const HOW=$('shtext').textContent,size=t=>new Blob([t]).size;
+let pages=[],page=0;
+function turn(){
+  const n=pages.length;$('shnav').hidden=n<2;$('shprev').disabled=!page;$('shnext').disabled=page>=n-1;
+  if(n>1)$('shname').textContent='Kód '+(page+1)+' z '+n;
+  if(size(pages[page])<=1500)show($('sqr'),pages[page],'qr');
+}
+$('shprev').onclick=()=>{page--;turn()};
+$('shnext').onclick=()=>{page++;turn()};
+
+/* ---- zdieľanie viacerých kariet ---- */
+const TAG2='VK2:';
+let sel=new Set();
+function multi(id){
+  sel=new Set(id?[id]:[]);
+  $('mulist').replaceChildren(...sorted().map(([i,c])=>{
+    const b=el('input',{type:'checkbox',checked:sel.has(i),onchange:()=>{b.checked?sel.add(i):sel.delete(i);chosen()}});b.dataset.id=i;
+    return el('li',{},el('label',{},logoFor(c),el('span',{textContent:c.name}),b))}));
+  chosen();$('multi').showModal();$('multi').scrollTop=0;
+}
+const logoFor=c=>{const k=colorOf(c),l=logo(c,k);if(!c.logo){l.style.background=k;l.style.color=ink(k)}return l};
+function chosen(){
+  const all=$('mulist').children.length;$('muall').textContent=sel.size===all?'Zrušiť výber':'Vybrať všetky ('+all+')';
+  $('muqr').disabled=$('mufile').disabled=!sel.size;$('mumsg').textContent=sel.size?'Vybrané: '+many(sel.size):'Vyber karty, ktoré chceš zdieľať.';
+}
+$('muall').onclick=()=>{const on=sel.size<$('mulist').children.length;sel.clear();for(const b of $('mulist').querySelectorAll('input')){b.checked=on;if(on)sel.add(b.dataset.id)}chosen()};
+const picks=()=>sorted().filter(([i])=>sel.has(i)).map(([,c])=>c);
+// karty sa rozdelia do viacerých menších kódov, aby ich kamera ľahko prečítala
+$('muqr').onclick=()=>{
+  const parts=[[]];let skip=0;
+  for(const c of picks()){
+    const x=[c.name,c.no,c.fmt,colorOf(c),c.own===2?2:0,c.cat||''];
+    if(size(JSON.stringify(x))>1400){skip++;continue}
+    const p=parts.at(-1);if(p.length&&size(JSON.stringify([...p,x]))>600)parts.push([x]);else p.push(x);
+  }
+  if(!parts[0].length)return $('mumsg').textContent='Kód je na zdieľanie cez QR príliš dlhý. Pošli karty ako súbor.';
+  const b=Math.random().toString(36).slice(2,7);pages=parts.map((p,i)=>TAG2+JSON.stringify([b,i,parts.length,p]));page=0;
+  $('shname').textContent=many(sel.size-skip);
+  $('shtext').textContent=HOW+(parts.length>1?' Potom tu ťukni na Ďalší kód a naskenuj aj ten.':'')+(skip?' Pre dlhý kód sa takto neprenesú: '+many(skip)+'.':'');
+  turn();$('share').showModal();
+};
+$('mufile').onclick=async()=>{
+  const l=picks().map((c,i)=>['k'+Date.now().toString(36)+i.toString(36).padStart(4,'0'),{name:c.name,no:c.no,fmt:c.fmt,color:colorOf(c),own:c.own===2?2:false,logo:c.logo||'',...(c.cat?{cat:c.cat}:{}),...(DAY.test(c.exp||'')?{exp:c.exp}:{})}]);
+  try{await send(new File([JSON.stringify({app:KEY,version:2,share:1,cards:Object.fromEntries(l)})],'karty-zdielane.json',{type:'application/json'}));$('multi').close()}
+  catch(e){if(e.name!=='AbortError')$('mumsg').textContent='Súbor sa nepodarilo vytvoriť.'}
+};
+$('muclose').onclick=()=>$('multi').close();
+$('mshare').onclick=()=>{$('menu').close();multi()};
+$('mtake').onclick=()=>$('bfile').click();
+// prijaté karty: najprv ukáž zoznam, uložia sa až po potvrdení
+let got1=null,fresh=[];
+const same=(a,b)=>a.no===b.no&&a.fmt===b.fmt;
+function offer(l){
+  l=l.filter((c,i)=>l.findIndex(x=>same(x,c))===i);
+  const mine=Object.values(S.cards).filter(c=>!isV(c)),have=c=>mine.some(m=>same(m,c));fresh=l.filter(c=>!have(c));
+  const wait=got1?got1.n-got1.parts.size:0;
+  $('tktext').textContent=wait?'Načítané kódy: '+got1.parts.size+' z '+got1.n+'. Na druhom telefóne ťukni na Ďalší kód.':fresh.length?'':'Všetky tieto karty už máš.';
+  $('tklist').replaceChildren(...l.map(c=>el('li',{},el('div',{className:'got'},logoFor(c),el('span',{textContent:c.name}),...(have(c)?[el('small',{textContent:'už ju máš'})]:[])))));
+  $('tkmore').hidden=!wait;$('tkadd').className=wait?'line':'main';$('tkadd').hidden=!fresh.length;$('tkadd').textContent='Pridať '+(fresh.length===1?'1 kartu':many(fresh.length));
+  if(!$('take').open)$('take').showModal();$('take').scrollTop=0;
+}
+function part(t){
+  try{
+    const[b,i,n,p]=JSON.parse(t.slice(TAG2.length)),l=p.map(([name,no,fmt,color,own,cat])=>valid({name,no,fmt,color,own,cat})).filter(Boolean);
+    if(!l.length||!(n>=1&&n<=200&&i>=0&&i<n))return false;
+    if(got1?.b!==b)got1={b,n,parts:new Map()};
+    got1.parts.set(i,l);offer([...got1.parts].sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1]));return true;
+  }catch{return false}
+}
+$('tkmore').onclick=()=>{back=null;if(navigator.mediaDevices?.getUserMedia)live();else $('cam').click()};
+$('tkadd').onclick=()=>{
+  const t=Date.now();fresh.forEach((c,i)=>S.cards['k'+(t+i).toString(36)+Math.random().toString(36).slice(2,6).padEnd(4,'0')]={...c,fav:false,uses:0});
+  const n=fresh.length;fresh=[];keep();draw();status();$('take').close();if(localOK)stat('Pridané: '+many(n)+'.');
+};
+$('tkclose').onclick=()=>$('take').close();
+$('take').onclose=()=>{got1=null;fresh=[]};
 $('vshare').onclick=()=>share(cur);
 $('shclose').onclick=()=>$('share').close();
 // výsledok skenovania: zdieľaná karta alebo obyčajný kód
@@ -538,7 +645,10 @@ function shared(x){
   if(!x?.no.startsWith(TAG))return null;
   try{const[name,no,fmt,color,own]=JSON.parse(x.no.slice(TAG.length)),v=valid({name,no,fmt,color,own});return v&&{name:v.name,no:v.no,fmt:v.fmt,color:v.color,picked:v.own===2}}catch{return null}
 }
-function found(x,id=null,d={}){const q=shared(x);if(q){if($('edit').open)$('edit').close();form(null,q)}else form(id,{...d,...x})}
+function found(x,id=null,d={}){
+  if(x?.no.startsWith(TAG2)){after=null;if($('edit').open)$('edit').close();if(!part(x.no))busy('Kód sa nedá prečítať','Skús ho naskenovať znova.',true);return}
+  if($('take').open)$('take').close();
+  const q=shared(x);if(q){if($('edit').open)$('edit').close();form(null,q)}else form(id,{...d,...x})}
 
 /* ---- formulár ---- */
 let ed=null,color=COL[0],picked=false,kind='card',vcard=null,after=null,locs=[];
@@ -803,12 +913,13 @@ $('list').addEventListener('contextmenu',e=>e.preventDefault());
 let qid=null;
 function quick(id){
   const c=S.cards[id];if(!c)return;learned();qid=id;
-  $('qname').textContent=c.name;$('qfav').textContent=flipText(c);$('qshare').hidden=isV(c);$('qcopy').hidden=!c.no;$('qcopy').textContent='Kopírovať číslo';
+  $('qname').textContent=c.name;$('qfav').textContent=flipText(c);$('qshare').hidden=$('qmulti').hidden=isV(c);$('qcopy').hidden=!c.no;$('qcopy').textContent='Kopírovať číslo';
   $('quick').showModal();
 }
 $('qclose').onclick=()=>$('quick').close();
 $('qfav').onclick=()=>{$('quick').close();flip(qid)};
 $('qshare').onclick=()=>{$('quick').close();share(qid)};
+$('qmulti').onclick=()=>{$('quick').close();multi(qid)};
 $('qedit').onclick=()=>{$('quick').close();form(qid)};
 $('qcopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.cards[qid].no);$('qcopy').textContent='Skopírované';setTimeout(()=>$('quick').close(),700)}catch{$('qcopy').textContent='Číslo sa nepodarilo skopírovať'}};
 
@@ -841,7 +952,7 @@ V.addEventListener('pointerup',e=>endV(e,false));
 V.addEventListener('pointercancel',e=>endV(e,true));
 
 // spodné okná: potiahnutie nadol zavrie
-for(const n of['menu','edit','logos','busy','quick','view']){
+for(const n of['menu','edit','logos','busy','quick','multi','take','view']){
   const d=$(n);let t=null;
   d.addEventListener('touchstart',e=>{
     t=null;if(e.touches.length>1||d.scrollTop>0||e.target.closest('input,select,textarea,.chips,#lgpaste'))return;
