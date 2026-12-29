@@ -57,10 +57,17 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #plus{flex:none;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 #plus svg{width:20px}
-#sort{display:grid;grid-template-columns:repeat(3,auto);margin-top:16px;padding:3px;border-radius:14px;box-shadow:inset 0 0 0 2px var(--line)}
-#sort button{min-height:44px;padding:0 4px;border-radius:11px;font-size:15px;line-height:1.2}
-@media(max-width:400px){#sort button{font-size:14px}}
-#sort button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+#tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;padding:3px;border-radius:14px;box-shadow:inset 0 0 0 2px var(--line)}
+#tabs button{min-height:44px;padding:0 4px;border-radius:11px}
+#tabs button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+#tools{display:flex;gap:8px;margin-top:12px}
+#tools #q{flex:1;margin:0}
+#sort{flex:1;height:48px;border:2px solid var(--line);border-radius:14px;background:var(--panel);padding:0 10px;font-size:16px;font-weight:600}
+#cats{margin:10px -16px 0}
+#cats button[aria-pressed=true]{background:var(--btn);color:var(--btnink);box-shadow:none}
+.card em{font-style:normal;font-size:13px;font-weight:600;line-height:26px;margin-top:9px;padding:0 9px;border-radius:13px;background:#0000008c;color:#fff;white-space:nowrap}
+.card em.val{background:#fff;color:#111;font-weight:800;font-size:15px;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+.old .slide{filter:grayscale(.7) brightness(.72)}
 #list li{position:relative}
 .slide{position:relative;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .slide button{touch-action:pan-y}.slide img{pointer-events:none}
@@ -74,19 +81,21 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 #tip{width:100%;margin-top:12px;min-height:44px;padding:8px 14px;font-size:14px;line-height:1.3;font-weight:400;text-align:left;color:var(--soft);background:var(--panel)}
 .star{position:absolute;top:18px;right:8px;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--t)}
 .star svg,#vfav svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;display:block}
+.star[aria-pressed=true] svg path[fill=none]{stroke:var(--c)}
 .star[aria-pressed=true] svg,#vfav[aria-pressed=true] svg{fill:currentColor}
 </style>
 <main class="app">
 <div class="head"><h1>Vernostné karty</h1><button class="main" id="plus" aria-label="Pridať kartu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>
-<div id="sort" role="group" aria-label="Zoradenie" hidden><button data-s="az">Podľa abecedy</button><button data-s="new">Podľa pridania</button><button data-s="use">Často používané</button></div>
-<input id="q" type="search" placeholder="Hľadať kartu" aria-label="Hľadať kartu" autocomplete="off" hidden>
+<div id="tabs" role="group" aria-label="Karty alebo kupóny"><button data-k="card">Karty</button><button data-k="v">Kupóny</button></div>
+<div id="tools"><input id="q" type="search" placeholder="Hľadať" aria-label="Hľadať" autocomplete="off" hidden><select id="sort" aria-label="Zoradenie"><option value="az">Podľa abecedy</option><option value="new">Podľa pridania</option><option value="use">Často používané</option></select></div>
+<div class="chips" id="cats" role="group" aria-label="Kategória" hidden></div>
 <button class="line" id="logob2" hidden></button>
 <button id="tip" hidden>Tip: potiahni kartu do strán alebo na nej podrž prst. Ťuknutím tip skryješ.</button>
 <ul id="list"></ul>
-<p id="none" hidden>Takú kartu tu nemáš.</p>
+<p id="none" hidden>Nič sa nenašlo.</p>
 <section id="empty">
 <svg viewBox="0 0 300 200" aria-hidden="true"><g transform="rotate(-7 150 100)"><rect x="34" y="26" width="232" height="146" rx="16" fill="#c4122f"/></g><g transform="rotate(4 150 100)"><rect x="34" y="30" width="232" height="146" rx="16" fill="#0b4da2"/><rect x="52" y="48" width="92" height="14" rx="7" fill="#fff"/><rect x="52" y="92" width="196" height="66" rx="8" fill="#fff"/><path d="M66 102v46M73 102v46M83 102v46M96 102v46M103 102v46M117 102v46M124 102v46M138 102v46M150 102v46M157 102v46M170 102v46M177 102v46M190 102v46M203 102v46M210 102v46M224 102v46M234 102v46" stroke="#111" stroke-width="4"/></g></svg>
-<h2>Pridaj prvú kartu</h2><p>Ťukni na plus vpravo hore, alebo si prenes karty zo zálohy.</p><button class="line" id="restore0">Obnoviť zo zálohy</button>
+<h2 id="eh">Pridaj prvú kartu</h2><p id="ep">Ťukni na plus vpravo hore, alebo si prenes karty zo zálohy.</p><button class="line" id="restore0">Obnoviť zo zálohy</button>
 </section>
 <p id="stat" role="status"></p>
 </main>
@@ -103,11 +112,16 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 #code svg{width:100%;max-width:460px;height:auto;max-height:58vh}
 #code.sq svg{max-width:min(78vw,340px)}
 #num{text-align:center;font-size:25px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;padding:0 16px;user-select:all;-webkit-user-select:all}
-#copy{align-self:center;margin:8px 0 max(20px,env(safe-area-inset-bottom));color:#111}
+#vinfo{text-align:center;padding:10px 20px 0;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}#vinfo:empty{display:none}
+#vact{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 12px max(20px,env(safe-area-inset-bottom))}
+#vact button{background:#ececef;color:#111;font-size:15px;padding:0 14px}#vact button.main{background:#1f2023;color:#fff}
+#shead{padding:18px 16px 0;display:grid;gap:8px;text-align:center}#shead h2{font-size:25px;font-weight:800}
+#sqr{flex:1;display:grid;place-items:center;padding:20px}#sqr svg{width:min(82vw,380px);height:auto}
+#shclose{margin:0 16px max(20px,env(safe-area-inset-bottom));background:#1f2023;color:#fff}
 </style>
 <dialog id="view" class="full" aria-labelledby="vname"><div>
 <div id="vhead"><div><button id="vclose">Zavrieť</button><button id="vfav" aria-label="Obľúbená karta"></button><button id="vedit">Upraviť</button></div><div class="who"><i id="vlogo"></i><h2 id="vname"></h2></div></div>
-<div id="code"></div><p id="num"></p><button id="copy">Kopírovať číslo</button>
+<div id="code"></div><p id="num"></p><p id="vinfo"></p><div id="vact"><button class="main" id="vdone"></button><button id="copy">Kopírovať číslo</button><button id="vshare">Zdieľať</button><button id="vloc">Uložiť polohu obchodu</button></div>
 </div></dialog>
 
 <style>
@@ -117,6 +131,9 @@ form{display:grid;gap:16px;padding:20px 16px max(20px,env(safe-area-inset-bottom
 form h2,#busy h2,#menu h2,#logos h2,#quick h2{font-size:25px;font-weight:800;line-height:1.15}
 .top{display:flex;justify-content:space-between;align-items:center}.top button{margin-right:-10px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label textarea{width:100%;min-height:80px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;padding:10px 12px;font:400 17px/1.4 Figtree,system-ui,sans-serif;resize:vertical}
+#exp{-webkit-appearance:none;appearance:none;text-align:left}#exp::-webkit-date-and-time-value{text-align:left}
+#locrow{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600}
 label input,label select{height:50px;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px;font-size:17px;font-weight:400}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:-6px -16px 0;padding:3px 16px}
 .chips button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;font-size:15px;box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -150,6 +167,10 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 #live .row{position:relative;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #live .row button{background:#fff;color:#1f2023}
 </style>
+<dialog id="share" class="full" aria-labelledby="shname"><div>
+<div id="shead"><h2 id="shname"></h2><p id="shtext">Na druhom telefóne otvor túto aplikáciu, ťukni na plus a Skenovať kartu.</p></div>
+<div id="sqr"></div><button id="shclose">Hotovo</button>
+</div></dialog>
 <dialog id="live" class="full" aria-label="Skenovanie karty"><video id="vid" playsinline muted></video><div>
 <p id="ltext">Namier kameru na kód</p><div id="frame"></div>
 <div class="row"><button id="ltorch" hidden>Svetlo</button><button id="lphoto">Odfotiť</button><button id="lclose">Zrušiť</button></div>
@@ -158,9 +179,14 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 <div class="top"><h2 id="etitle">Nová karta</h2><button type="button" id="ecancel">Zrušiť</button></div>
 <label>Obchod<input id="name" maxlength="40" placeholder="Napríklad Tesco" autocapitalize="words"></label>
 <div class="chips" id="chips"></div>
-<label>Číslo karty<input id="no" maxlength="1500" placeholder="Číslo pod čiarovým kódom" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+<label id="lval">Hodnota<input id="val" maxlength="20" placeholder="Napríklad 10 € alebo −20 %"></label>
+<label><span id="lno">Číslo karty</span><input id="no" maxlength="1500" placeholder="Číslo pod čiarovým kódom" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
 <label>Typ kódu<select id="fmt"></select></label>
 <div id="prev" aria-live="polite"></div>
+<label>Platí do<input id="exp" type="date"></label>
+<label>Poznámka<textarea id="note" maxlength="300" placeholder="Napríklad v stredu zľava 10 %"></textarea></label>
+<label id="lcat">Kategória<select id="cat"></select></label>
+<div id="locrow"><span id="loctext"></span><button type="button" id="locdel">Zmazať</button></div>
 <fieldset><legend>Logo</legend><div id="lrow"><i id="flogo"></i><button type="button" class="line" id="lpick">Vybrať obrázok</button><button type="button" id="ldel">Odstrániť</button></div></fieldset>
 <fieldset><legend>Farba karty</legend><div id="cols"></div></fieldset>
 <p id="msg" role="alert"></p>
@@ -173,7 +199,7 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 <p id="bmsg" role="status"></p><button id="mclose">Zrušiť</button>
 </div></dialog>
 <dialog id="quick" aria-labelledby="qname"><div>
-<h2 id="qname"></h2><button class="main" id="qfav"></button><button class="line" id="qedit">Upraviť</button><button class="line" id="qcopy">Kopírovať číslo</button><button id="qclose">Zrušiť</button>
+<h2 id="qname"></h2><button class="main" id="qfav"></button><button class="line" id="qedit">Upraviť</button><button class="line" id="qshare">Zdieľať cez QR kód</button><button class="line" id="qcopy">Kopírovať číslo</button><button id="qclose">Zrušiť</button>
 </div></dialog>
 <dialog id="logos" aria-labelledby="lgtitle"><div>
 <div class="top"><h2 id="lgtitle">Logá kariet</h2><button id="lgend">Hotovo</button></div>
@@ -188,7 +214,7 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 <h2 id="btitle"></h2><p id="btext"></p>
 <button class="main" id="again">Odfotiť znova</button><button class="line" id="pick">Vybrať z fotiek</button><button class="line" id="man">Zadať číslo ručne</button><button id="bclose">Zrušiť</button>
 </div></dialog>
-<div id="undo" role="status" hidden><span>Karta vymazaná</span><button id="undob">Vrátiť späť</button></div>
+<div id="undo" role="status" hidden><span>Vymazané</span><button id="undob">Vrátiť späť</button></div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden aria-label="Odfotiť kartu">
 <input id="gal" type="file" accept="image/*" hidden aria-label="Vybrať fotku karty">
 <input id="bfile" type="file" accept=".json,application/json" hidden aria-label="Súbor so zálohou">
@@ -205,11 +231,27 @@ const COL=['#0b4da2','#c4122f','#f4d21f','#0a7d45','#5b2a86','#e2570b','#15808c'
 const SHOPS=['Tesco Clubcard','Billa','COOP Jednota','dm','Teta','Dr. Max','BENU','IKEA','Decathlon','Hornbach'];
 // farba obchodu podľa začiatku názvu (bez medzier, bodiek a diakritiky)
 const BRAND={tesco:'#00539f',billa:'#fdcd25',kaufland:'#e10915',lidl:'#0050aa',coop:'#ed1c24',jednota:'#ed1c24',metro:'#003d7c',dm:'#002878',teta:'#fddb2e',rossmann:'#c3002d',drmax:'#0a8a3c',benu:'#20a7d1',sportisimo:'#ee3e33',dracik:'#228734',albi:'#1e2c4d',nay:'#009fe3',petcenter:'#ef7b28',yvesrocher:'#8a9738',brloh:'#ac1073',marksspencer:'#111111',ozeta:'#c3712a',slovnaft:'#ffff00',ikea:'#0058a3',jysk:'#143c8a',hornbach:'#f7941d',obi:'#f57c00',decathlon:'#3643ba',hm:'#cc071e',sephora:'#111111',douglas:'#9bdcc8',pepco:'#0047ba',shell:'#fbce07',orlen:'#e30613',mcdonald:'#ffc72c',starbucks:'#00704a',costa:'#6d1f37'};
+// kategórie; pri známych obchodoch sa určia podľa názvu
+const CATS={potraviny:'Potraviny',krasa:'Drogéria a krása',lekaren:'Lekáreň',sport:'Šport',moda:'Móda',dom:'Dom a elektro',hracky:'Hračky a darčeky',auto:'Auto',zvierata:'Zvieratá',ine:'Ostatné'};
+const CATOF={potraviny:'tesco billa kaufland lidl coop jednota metro fresh terno kraj',krasa:'dm teta rossmann yvesrocher sephora douglas notino fann 101drog',lekaren:'drmax benu pilulka lekaren',sport:'sportisimo decathlon aprosport intersport',moda:'ccc camaieu ozeta marksspencer larabags hm pepco deichmann',dom:'nay ikea jysk hornbach obi datart alza mobelix kika',hracky:'dracik brloh albi pompo',auto:'slovnaft shell orlen omv mol',zvierata:'petcenter superzoo'};
 const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function brand(name){
   const w=plain(name),all=w.replace(/[^a-z0-9]/g,''),first=w.trim().split(/\s+/)[0].replace(/[^a-z0-9]/g,'');
   const k=Object.keys(BRAND).find(k=>k.length<4?first===k||all===k:all.startsWith(k));return k&&BRAND[k];
 }
+function autoCat(name){
+  const w=plain(name),all=w.replace(/[^a-z0-9]/g,''),first=w.trim().split(/\s+/)[0].replace(/[^a-z0-9]/g,'');
+  for(const[k,v]of Object.entries(CATOF))if(v.split(' ').some(x=>x.length<4?first===x||all===x:all.startsWith(x)))return k;
+  return'ine';
+}
+const catOf=c=>Object.hasOwn(CATS,c.cat||'')?c.cat:autoCat(c.name);
+const isV=c=>c.k==='v';
+// platnosť: počet dní od dneška
+const DAY=/^\d{4}-\d\d-\d\d$/;
+const day=s=>{const[y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+const left=c=>{if(!DAY.test(c.exp||''))return null;const t=new Date();return Math.round((day(c.exp)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const expText=(c,full)=>{const n=left(c);if(n===null)return'';if(n<0)return full?'Platnosť skončila '+day(c.exp).toLocaleDateString('sk'):'po platnosti';if(n===0)return full?'Platí už len dnes':'len dnes';return full?'Platí do '+day(c.exp).toLocaleDateString('sk'):'do '+day(c.exp).getDate()+'. '+(day(c.exp).getMonth()+1)+'.'};
+const old=c=>isV(c)&&(!!c.done||left(c)!==null&&left(c)<0);
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c);
 // own===2: farba vybraná ručne po zavedení firemných farieb; staršie výbery firemná farba prekryje
 const colorOf=c=>c.own!==2&&brand(c.name)||(hex(c.color)?c.color:COL[7]);
@@ -270,6 +312,8 @@ function logoImg(src){
 }
 // logo, ktoré si vybral používateľ, inak začiatočné písmeno
 function logo(c,color){
+  // kupón si požičia logo karty toho istého obchodu
+  if(isV(c)&&!c.logo){const a=plain(c.name).split(/\s+/)[0],o=Object.values(S.cards).find(x=>!isV(x)&&x.logo&&plain(x.name).split(/\s+/)[0]===a);if(o)c={...c,logo:o.logo}}
   const t=el('i',{className:'logo',ariaHidden:'true'});t.style.fontStyle='normal';
   if(/^data:image\/(jpeg|png);base64,/.test(c.logo||''))t.append(logoImg(c.logo));
   else{t.textContent=(c.name.trim()[0]||'?').toUpperCase();t.style.color=ink(color)==='#fff'?color:'#111'}
@@ -312,18 +356,24 @@ navigator.storage?.persist?.().catch(()=>{});
 
 /* ---- záloha ---- */
 $('backup').onclick=async()=>{
-  const n=Object.keys(S.cards).length;if(!n)return $('bmsg').textContent='Zatiaľ nemáš žiadnu kartu.';
+  const n=Object.keys(S.cards).length;if(!n)return $('bmsg').textContent='Zatiaľ nemáš čo zálohovať.';
   const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
-  const f=new File([JSON.stringify({app:KEY,version:1,cards:S.cards})],'karty-zaloha-'+day+'.json',{type:'application/json'});
+  const f=new File([JSON.stringify({app:KEY,version:2,sort:S.sort||'az',cards:S.cards})],'karty-zaloha-'+day+'.json',{type:'application/json'});
   try{
     if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
     else{const u=URL.createObjectURL(f),a=el('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-    S.bak=Date.now();keep();status();$('bmsg').textContent='Záloha pripravená. Kariet: '+n+'.';
+    S.bak=Date.now();keep();status();$('bmsg').textContent='Záloha je pripravená. Uložené položky: '+n+'.';
   }catch(e){if(e.name!=='AbortError')$('bmsg').textContent='Zálohu sa nepodarilo vytvoriť.'}
 };
 function valid(c){
-  if(!c||typeof c.name!=='string'||!c.name.trim()||typeof c.no!=='string'||!c.no)return null;
-  return{name:c.name.slice(0,40),no:c.no.slice(0,1500),fmt:c.fmt!=='auto'&&Object.hasOwn(F,c.fmt)?c.fmt:'none',color:hex(c.color)?c.color:COL[7],own:c.own===2?2:!!c.own,fav:!!c.fav,uses:uses(c),logo:/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(c.logo||'')?c.logo:''};
+  if(!c||typeof c.name!=='string'||!c.name.trim()||typeof c.no!=='string'||!c.no&&c.k!=='v')return null;
+  const x={};
+  if(c.k==='v'){x.k='v';x.val=String(c.val||'').slice(0,20);x.done=!!c.done}
+  if(typeof c.note==='string'&&c.note)x.note=c.note.slice(0,300);
+  if(DAY.test(c.exp||''))x.exp=c.exp;
+  if(Object.hasOwn(CATS,c.cat||''))x.cat=c.cat;
+  if(Array.isArray(c.loc)){const l=c.loc.filter(q=>Array.isArray(q)&&Math.abs(q[0])<=90&&Math.abs(q[1])<=180).slice(0,8).map(q=>[+q[0],+q[1]]);if(l.length)x.loc=l}
+  return{...x,name:c.name.slice(0,40),no:c.no.slice(0,1500),fmt:c.fmt!=='auto'&&Object.hasOwn(F,c.fmt)?c.fmt:'none',color:hex(c.color)?c.color:COL[7],own:c.own===2?2:!!c.own,fav:!!c.fav,uses:uses(c),logo:/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(c.logo||'')?c.logo:''};
 }
 $('restore').onclick=$('restore0').onclick=()=>$('bfile').click();
 $('bfile').onchange=async e=>{
@@ -333,7 +383,8 @@ $('bfile').onchange=async e=>{
     const x=JSON.parse(await f.text());if(x.app!==KEY)throw 0;
     for(const[id,c]of Object.entries(x.cards)){const v=/^k[a-z0-9]{8,20}$/.test(id)&&valid(c);if(v){S.cards[id]=v;n++}}
     if(!n)throw 0;
-    keep();draw();status();if($('menu').open)$('menu').close();if(localOK)stat('Zo zálohy obnovené karty: '+n+'.');
+    if(['az','new','use'].includes(x.sort))S.sort=x.sort;
+    keep();draw();status();if($('menu').open)$('menu').close();if(localOK)stat('Zo zálohy obnovené položky: '+n+'.');
   }catch{const t='Toto nie je záloha kariet. Vyber súbor karty-zaloha.json.';$('bmsg').textContent=t;if(!$('menu').open)stat(t)}
 };
 
@@ -346,24 +397,62 @@ const added=id=>parseInt(id.slice(1,9),36)||0; // čas pridania je v id karty
 const uses=c=>Number(c.uses)||0;
 const used=id=>{const c=S.cards[id];if(c)put(id,{...c,uses:uses(c)+1})};
 const fav=id=>{const c=S.cards[id];if(c)put(id,{...c,fav:!c.fav})};
-for(const b of $('sort').children)b.onclick=()=>{S.sort=b.dataset.s;keep();draw()};
-const sorted=()=>Object.entries(S.cards).filter(([,c])=>c&&typeof c.name==='string').sort((a,b)=>!!b[1].fav-!!a[1].fav||(S.sort==='new'?added(b[0])-added(a[0]):S.sort==='use'?uses(b[1])-uses(a[1]):0)||a[1].name.localeCompare(b[1].name,'sk'));
+$('sort').onchange=()=>{S.sort=$('sort').value;keep();draw()};
+let tab='card',cat='';
+for(const b of $('tabs').children)b.onclick=()=>{tab=b.dataset.k;cat='';$('q').value='';draw()};
+const mark=id=>{const c=S.cards[id];if(c)put(id,{...c,done:!c.done})};
+const flip=id=>isV(S.cards[id]||{})?mark(id):fav(id);
+const flipText=c=>isV(c)?(c.done?'Vrátiť medzi platné':'Označiť ako použitý'):c.fav?'Odobrať z obľúbených':'Pridať k obľúbeným';
+
+/* ---- obchody v okolí: polohy ostávajú v telefóne ---- */
+let here=null,asking=false;
+const meters=(a,b)=>{const k=Math.PI/180,x=(b[1]-a[1])*k*Math.cos((a[0]+b[0])/2*k),y=(b[0]-a[0])*k;return Math.hypot(x,y)*6371000};
+const near=c=>here&&!isV(c)&&c.loc?.length?Math.min(...c.loc.map(l=>meters(here.p,l))):Infinity;
+const NEAR=300;
+const where=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({p:[p.coords.latitude,p.coords.longitude],acc:p.coords.accuracy,at:Date.now()}),no,{enableHighAccuracy:true,timeout:12000,maximumAge:60000}):no());
+async function look(){
+  if(here&&Date.now()-here.at>6e5){here=null;draw()}
+  if(asking||here||!Object.values(S.cards).some(c=>c.loc?.length))return;
+  asking=true;try{here=await where();if(!openRow&&!g)draw()}catch{}asking=false;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});
+const sorted=(k=tab)=>Object.entries(S.cards).filter(([,c])=>c&&typeof c.name==='string'&&isV(c)===(k==='v')).sort((a,b)=>k==='v'
+  ?old(a[1])-old(b[1])||(left(a[1])??1e6)-(left(b[1])??1e6)||a[1].name.localeCompare(b[1].name,'sk')
+  :!!b[1].fav-!!a[1].fav||(S.sort==='new'?added(b[0])-added(a[0]):S.sort==='use'?uses(b[1])-uses(a[1]):0)||a[1].name.localeCompare(b[1].name,'sk'));
 function draw(){
-  const all=sorted();
-  $('sort').hidden=all.length<2;for(const b of $('sort').children)b.ariaPressed=b.dataset.s===(S.sort||'az');
-  $('q').hidden=all.length<6;
-  const w=$('q').hidden?'':plain($('q').value.trim()),hit=all.filter(([,c])=>plain(c.name).includes(w));
+  const v=tab==='v',all=sorted();
+  for(const b of $('tabs').children)b.ariaPressed=b.dataset.k===tab;
+  $('sort').value=S.sort||'az';$('sort').hidden=v||all.length<2;$('q').hidden=all.length<6;$('tools').hidden=$('sort').hidden&&$('q').hidden;
+  const have=v?[]:Object.keys(CATS).filter(k=>all.some(([,c])=>catOf(c)===k));
+  if(!have.includes(cat))cat='';
+  $('cats').hidden=have.length<2;
+  const x=$('cats').scrollLeft;
+  $('cats').replaceChildren(...['',...have].map(k=>el('button',{type:'button',textContent:k?CATS[k]:'Všetky',ariaPressed:k===cat,onclick:()=>{cat=k;draw()}})));$('cats').scrollLeft=x;
+  const w=$('q').hidden?'':plain($('q').value.trim()),hit=all.filter(([,c])=>(!cat||catOf(c)===cat)&&(plain(c.name).includes(w)||w.length>2&&plain(c.note||'').includes(w)));
   $('empty').hidden=!!all.length;$('list').hidden=!all.length;$('none').hidden=!all.length||!!hit.length;
-  const nf=hit.filter(([,c])=>c.fav).length,cap=t=>el('li',{className:'cap',textContent:t});
-  const ids=hit.map(([i])=>i);
-  const rows=hit.map(([id,c],i)=>{
-    const no=String(c.no),k=colorOf(c),b=el('button',{className:'card',onclick:()=>{order=ids;used(id);openCard(id)}},logo(c,k),el('b',{textContent:c.name}),el('span',{textContent:no.length>4?'•• '+no.slice(-4):no}));
-    const f=el('button',{className:'star',innerHTML:STAR,ariaLabel:'Obľúbená: '+c.name,ariaPressed:!!c.fav,onclick:()=>fav(id)}),under=el('div',{className:'under'},el('span',{textContent:c.fav?'Odobrať':'Obľúbiť'}),el('div',{},el('button',{textContent:'Upraviť',tabIndex:-1,onclick:()=>form(id)}),el('button',{textContent:'Vymazať',tabIndex:-1,onclick:()=>remove(id)}))),li=el('li',{},under,el('div',{className:'slide'},b,f));under.ariaHidden='true';li.dataset.id=id;
-    paint(li,k);if(i===nf-1||i===hit.length-1)li.className='end';return li});
-  if(nf){rows.unshift(cap('Obľúbené'));if(nf<hit.length)rows.splice(nf+1,0,cap('Ostatné karty'))}
+  $('eh').textContent=v?'Pridaj prvý kupón':'Pridaj prvú kartu';$('ep').textContent=v?'Ťukni na plus vpravo hore. Uložíš si kód, hodnotu a dátum platnosti.':'Ťukni na plus vpravo hore, alebo si prenes karty zo zálohy.';
+  $('restore0').hidden=!!Object.keys(S.cards).length;
+  const groups=v?[['Platné',hit.filter(([,c])=>!old(c))],['Použité a po platnosti',hit.filter(([,c])=>old(c))]]
+    :(()=>{const n=hit.filter(([,c])=>near(c)<=NEAR).sort((a,b)=>near(a[1])-near(b[1])),o=hit.filter(h=>!n.includes(h));return[['V okolí',n],['Obľúbené',o.filter(([,c])=>c.fav)],['Ostatné karty',o.filter(([,c])=>!c.fav)]]})();
+  const full=groups.filter(q=>q[1].length),ids=full.flatMap(q=>q[1].map(([i])=>i)),rows=[];
+  for(const[title,items]of full){
+    if(full.length>1||title!=='Ostatné karty'&&title!=='Platné')rows.push(el('li',{className:'cap',textContent:title}));
+    items.forEach(([id,c],i)=>rows.push(row(id,c,ids,i===items.length-1)));
+  }
   openRow=null;$('tip').hidden=!all.length||!!S.tip;
   $('list').replaceChildren(...rows);
-  const miss=all.filter(([,c])=>!c.logo).length;$('logob').hidden=!miss;$('logob').textContent=$('logob2').textContent='Doplniť logá ('+miss+')';$('logob2').hidden=!miss||!!S.lg;
+  const miss=sorted('card').filter(([,c])=>!c.logo).length;$('logob').hidden=v||!miss;$('logob').textContent=$('logob2').textContent='Doplniť logá ('+miss+')';$('logob2').hidden=v||!miss||!!S.lg;
+}
+const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M7.500 12.300l3 3 6-6.600" fill="none"/></svg>';
+function row(id,c,ids,end){
+  const v=isV(c),no=String(c.no),k=colorOf(c),n=left(c),b=el('button',{className:'card',onclick:()=>{order=ids;if(!v)used(id);openCard(id)}},logo(c,k),el('b',{textContent:c.name}));
+  if(v&&c.val)b.append(el('em',{className:'val',textContent:c.val}));
+  if(v?c.done||n!==null:n!==null&&n<=30)b.append(el('em',{textContent:v&&c.done?'použitý':expText(c)}));
+  if(!v)b.append(el('span',{textContent:no.length>4?'•• '+no.slice(-4):no}));
+  const f=el('button',{className:'star',innerHTML:v?TICK:STAR,ariaLabel:(v?'Použitý: ':'Obľúbená: ')+c.name,ariaPressed:v?!!c.done:!!c.fav,onclick:()=>flip(id)});
+  const under=el('div',{className:'under',ariaHidden:'true'},el('span',{textContent:v?(c.done?'Platný':'Použitý'):c.fav?'Odobrať':'Obľúbiť'}),el('div',{},el('button',{textContent:'Upraviť',tabIndex:-1,onclick:()=>form(id)}),el('button',{textContent:'Vymazať',tabIndex:-1,onclick:()=>remove(id)})));
+  const li=el('li',{className:(end?'end ':'')+(old(c)?'old':'')},under,el('div',{className:'slide'},b,f));
+  li.dataset.id=id;paint(li,k);return li;
 }
 $('q').oninput=draw;
 
@@ -374,6 +463,10 @@ function openCard(id){
   const c=S.cards[id];if(!c)return;cur=id;
   $('vname').textContent=c.name;$('num').textContent=pretty(c);paint($('vhead'),colorOf(c));{const l=logo(c,colorOf(c));l.id='vlogo';$('vlogo').replaceWith(l)}
   show($('code'),c.no,F[c.fmt]?c.fmt:'none');$('copy').textContent='Kopírovať číslo';$('vfav').ariaPressed=!!c.fav;
+  const v=isV(c);$('vfav').style.visibility=v?'hidden':'';$('copy').hidden=!c.no;$('vshare').hidden=$('vloc').hidden=v;$('vdone').hidden=!v;$('vdone').textContent=flipText(c);
+  $('vloc').textContent=c.loc?.length?'Pridať ďalšiu pobočku':'Uložiť polohu obchodu';
+  $('vinfo').textContent=[v&&c.val?'Hodnota: '+c.val:'',v&&c.done?'Kupón je označený ako použitý':'',expText(c,true),c.note||''].filter(Boolean).join('\n');
+  if(!c.no)$('code').textContent='Tento kupón nemá uložený kód.';
   if(!$('view').open)$('view').showModal();
   $('view').scrollTop=0;$('view').style.touchAction=$('view').scrollHeight>$('view').clientHeight+2?'pan-y':'none';
   navigator.wakeLock?.request('screen').then(l=>{if($('view').open)lock=l;else l.release()}).catch(()=>{});
@@ -384,8 +477,42 @@ $('vfav').onclick=()=>{fav(cur);$('vfav').ariaPressed=!!S.cards[cur]?.fav};
 $('vedit').onclick=()=>{$('view').close();form(cur)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.cards[cur].no);$('copy').textContent='Skopírované'}catch{$('copy').textContent='Podrž prst na čísle a skopíruj ho'}};
 
+$('vdone').onclick=()=>{mark(cur);$('view').close()};
+$('vloc').onclick=async()=>{
+  const id=cur,b=$('vloc');b.textContent='Zisťujem polohu…';b.disabled=true;let t;
+  try{
+    const w=await where(),c=S.cards[id];here=w;
+    if(w.acc>250)t='Poloha je nepresná, skús to znova';
+    else if(c){const l=c.loc||[],at=w.p.map(n=>+n.toFixed(5));
+      if(l.some(q=>meters(q,at)<120))t='Táto pobočka je už uložená';else{put(id,{...c,loc:[...l,at].slice(-8)});t='Poloha uložená'}}
+  }catch(e){t=e?.code===1?'Povoľ polohu v nastaveniach iPhonu':'Poloha sa nedá zistiť'}
+  b.disabled=false;if(cur===id)b.textContent=t;
+};
+
+/* ---- zdieľanie karty cez QR ---- */
+const TAG='VK1:';
+function share(id){
+  const c=S.cards[id];if(!c)return;
+  const t=TAG+JSON.stringify([c.name,c.no,c.fmt,colorOf(c),c.own===2?2:0]);
+  $('shname').textContent=c.name;
+  if(new Blob([t]).size>1500)$('sqr').textContent='Kód tejto karty je na zdieľanie príliš dlhý.';else show($('sqr'),t,'qr');
+  $('share').showModal();
+}
+$('vshare').onclick=()=>share(cur);
+$('shclose').onclick=()=>$('share').close();
+// výsledok skenovania: zdieľaná karta alebo obyčajný kód
+function shared(x){
+  if(!x?.no.startsWith(TAG))return null;
+  try{const[name,no,fmt,color,own]=JSON.parse(x.no.slice(TAG.length)),v=valid({name,no,fmt,color,own});return v&&{name:v.name,no:v.no,fmt:v.fmt,color:v.color,picked:v.own===2}}catch{return null}
+}
+function found(x,id=null,d={}){const q=shared(x);if(q){tab='card';draw();form(null,q)}else form(id,{...d,...x})}
+
 /* ---- formulár ---- */
-let ed=null,color=COL[0],picked=false;
+let ed=null,color=COL[0],picked=false,kind='card',locs=[];
+const extra=()=>({note:$('note').value.trim(),exp:$('exp').value,cat:$('cat').value,val:$('val').value.trim()});
+$('cat').append(el('option',{value:'',textContent:'Automaticky podľa názvu'}),...Object.entries(CATS).map(([k,v])=>el('option',{value:k,textContent:v})));
+const locText=()=>{$('locrow').hidden=!locs.length;$('loctext').textContent='Uložené pobočky: '+locs.length};
+$('locdel').onclick=()=>{locs=[];locText()};
 $('fmt').append(...Object.entries(F).map(([k,v])=>el('option',{value:k,textContent:v[0]})));
 const sw=(c,label,pick)=>{const b=el('button',{type:'button',ariaLabel:label,onclick:pick});b.dataset.c=c;paint(b,c);return b};
 const bb=sw(COL[0],'Farba obchodu',()=>{picked=false;setCol(bb.dataset.c)});
@@ -447,7 +574,7 @@ async function step(f){
   catch{$('lgmsg').textContent=BAD}
   working=false;
 }
-$('logob').onclick=$('logob2').onclick=()=>{$('menu').close();S.lg=1;keep();todo=sorted().filter(([,c])=>!c.logo).map(([i])=>i);at=0;walk();if(todo.length)$('logos').showModal()};
+$('logob').onclick=$('logob2').onclick=()=>{$('menu').close();S.lg=1;keep();todo=sorted('card').filter(([,c])=>!c.logo).map(([i])=>i);at=0;walk();if(todo.length)$('logos').showModal()};
 $('lgpaste').oninput=()=>$('lgpaste').textContent='Podrž prst tu a zvoľ Prilepiť';
 $('lgpick').onclick=()=>$('lfile').click();
 $('lgskip').onclick=()=>{at++;walk()};
@@ -459,10 +586,13 @@ function preview(){
   const ok=show($('prev'),no,fmt);if(fmt==='none')$('prev').textContent='Pri otvorení sa ukáže len číslo.';return ok;
 }
 let was='';
-const state=()=>JSON.stringify([$('name').value,$('no').value,$('fmt').value,color,picked,pic]);
+const state=()=>JSON.stringify([$('name').value,$('no').value,$('fmt').value,color,picked,pic,extra(),locs]);
 function form(id,d={}){
   ed=id;const c={name:'',no:'',fmt:'auto',color:COL[Object.keys(S.cards).length%8],...S.cards[id],...d};
-  $('etitle').textContent=id?'Upraviť kartu':'Nová karta';$('del').hidden=!id;
+  kind=id?(isV(S.cards[id])?'v':'card'):tab;const v=kind==='v';
+  $('etitle').textContent=v?(id?'Upraviť kupón':'Nový kupón'):id?'Upraviť kartu':'Nová karta';$('f').querySelector('button.main').textContent=v?'Uložiť kupón':'Uložiť kartu';$('del').textContent=v?'Vymazať kupón':'Vymazať kartu';
+  $('lno').textContent=v?'Kód kupónu (nepovinný)':'Číslo karty';$('lval').hidden=!v;$('lcat').hidden=v;
+  $('note').value=c.note||'';$('exp').value=c.exp||'';$('cat').value=c.cat||'';$('val').value=c.val||'';locs=c.loc||[];locText();$('del').hidden=!id;
   $('name').value=c.name;$('no').value=c.no;$('fmt').value=c.fmt;picked=d.picked??(c.own===2||!!c.own&&!brand(c.name));pic=c.logo||'';color=hex(c.color)?c.color:COL[7];named();preview();
   if(!$('edit').open)$('edit').showModal();
   was=id||!c.no?state():'';
@@ -471,16 +601,19 @@ function form(id,d={}){
 $('name').oninput=named;
 $('no').oninput=$('fmt').onchange=()=>{preview();snap()};
 $('ecancel').onclick=()=>$('edit').close();
-$('plus').onclick=()=>{$('bmsg').textContent='';$('menu').showModal()};
+$('plus').onclick=()=>{$('bmsg').textContent='';const v=tab==='v';$('mtitle').textContent=v?'Pridať kupón':'Pridať kartu';$('scan').textContent=v?'Skenovať kupón':'Skenovať kartu';$('add').textContent=v?'Zadať ručne':'Zadať číslo ručne';$('menu').showModal()};
 $('mclose').onclick=()=>$('menu').close();
 $('add').onclick=()=>{$('menu').close();form(null)};
 $('f').onsubmit=e=>{e.preventDefault();
   const name=$('name').value.trim(),n=norm($('no').value,$('fmt').value);
   if(!name){$('msg').textContent='Doplň názov obchodu.';return $('name').focus()}
-  if(!n.no){$('msg').textContent='Doplň číslo karty.';return $('no').focus()}
-  if(!preview()){$('msg').textContent=self.bwipjs?'Číslo nesedí s typom kódu. Oprav číslo alebo zmeň typ.':'Kód sa ešte načítava, skús o chvíľu.';return}
+  if(!n.no&&kind==='v')n.fmt='none';
+  else if(!n.no){$('msg').textContent='Doplň číslo karty.';return $('no').focus()}
+  if(n.no&&!preview()){$('msg').textContent=self.bwipjs?'Číslo nesedí s typom kódu. Oprav číslo alebo zmeň typ.':'Kód sa ešte načítava, skús o chvíľu.';return}
   const id=ed||'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  put(id,{...S.cards[id],name,...n,color,own:picked?2:false,logo:pic});$('edit').close();if(ed)openCard(id)};
+  const x=extra(),c={...S.cards[id],name,...n,color,own:picked?2:false,logo:pic,note:x.note,exp:DAY.test(x.exp)?x.exp:''};
+  if(kind==='v'){c.k='v';c.val=x.val;delete c.fav}else{c.cat=x.cat;if(locs.length)c.loc=locs;else delete c.loc}
+  put(id,c);$('edit').close();if(ed)openCard(id)};
 let last=null,ut;
 function remove(id){if(!S.cards[id])return;last=[id,S.cards[id]];put(id,null);$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,8000)}
 $('del').onclick=()=>{remove(ed);$('edit').close()};
@@ -516,7 +649,7 @@ async function got(e){
   let r=null,bad=false;try{r=await read(file)}catch(x){bad=true;console.error(x)}
   if(me!==run)return;
   if(!r)return busy(bad?'Fotku sa nepodarilo spracovať':'Kód sa nenašiel',bad?'Skús inú fotku alebo zadaj číslo karty ručne.':'Odfoť kartu zblízka a rovno, aby bol celý kód ostrý a bez odlesku.',true);
-  $('busy').close();form(back?.id??null,{...back?.d,...r});back=null;
+  $('busy').close();found(r,back?.id??null,back?.d);back=null;
 }
 $('cam').onchange=$('gal').onchange=got;
 /* ---- živé skenovanie ---- */
@@ -548,7 +681,7 @@ async function live(){
       if(x){
         const t=x.format+x.text,fmt=Z[x.format];
         // čiarový kód musí vyjsť dvakrát rovnako, aby sa nezapísalo zlé číslo
-        if(TWO.includes(fmt)||t===seen){$('live').close();navigator.vibrate?.(60);return form(null,{no:x.text,fmt})}
+        if(TWO.includes(fmt)||t===seen){$('live').close();navigator.vibrate?.(60);return found({no:x.text,fmt})}
         seen=t;
       }
     }
@@ -564,7 +697,7 @@ $('scan').onclick=()=>{back=null;$('menu').close();if(navigator.mediaDevices?.ge
 $('mpick').onclick=()=>{back=null;$('menu').close();$('gal').click()};
 $('again').onclick=()=>$('cam').click();
 $('pick').onclick=()=>$('gal').click();
-$('fromphoto').onclick=()=>{back={id:ed,d:{name:$('name').value,color,picked,logo:pic}};$('gal').click()};
+$('fromphoto').onclick=()=>{back={id:ed,d:{name:$('name').value,color,picked,logo:pic,...extra(),loc:locs}};$('gal').click()};
 $('man').onclick=()=>{$('busy').close();if(!$('edit').open)form(back?.id??null,back?.d)};
 $('busy').onclose=()=>run++;
 $('bclose').onclick=()=>$('busy').close();
@@ -616,7 +749,7 @@ function release(e,cancel){
   eat=true;
   if(cancel)return shut(o.row);
   learned();
-  if(o.base===0&&o.dx>90)return shut(o.row,false),fav(o.row.dataset.id);
+  if(o.base===0&&o.dx>90)return shut(o.row,false),flip(o.row.dataset.id);
   if(o.dx<(o.base?-120:-60)){slideTo(o.s,o.s.style.transform,'translateX('+OPEN+'px)');o.s.style.transform='translateX('+OPEN+'px)';openRow=o.row}
   else shut(o.row);
 }
@@ -627,11 +760,12 @@ $('list').addEventListener('contextmenu',e=>e.preventDefault());
 let qid=null;
 function quick(id){
   const c=S.cards[id];if(!c)return;learned();qid=id;
-  $('qname').textContent=c.name;$('qfav').textContent=c.fav?'Odobrať z obľúbených':'Pridať k obľúbeným';$('qcopy').textContent='Kopírovať číslo';
+  $('qname').textContent=c.name;$('qfav').textContent=flipText(c);$('qshare').hidden=isV(c);$('qcopy').hidden=!c.no;$('qcopy').textContent='Kopírovať číslo';
   $('quick').showModal();
 }
 $('qclose').onclick=()=>$('quick').close();
-$('qfav').onclick=()=>{$('quick').close();fav(qid)};
+$('qfav').onclick=()=>{$('quick').close();flip(qid)};
+$('qshare').onclick=()=>{$('quick').close();share(qid)};
 $('qedit').onclick=()=>{$('quick').close();form(qid)};
 $('qcopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.cards[qid].no);$('qcopy').textContent='Skopírované';setTimeout(()=>$('quick').close(),700)}catch{$('qcopy').textContent='Číslo sa nepodarilo skopírovať'}};
 
@@ -671,7 +805,7 @@ V.addEventListener('pointercancel',e=>endV(e,true));
 for(const n of['menu','edit','logos','busy','quick']){
   const d=$(n);let t=null;
   d.addEventListener('touchstart',e=>{
-    t=null;if(e.touches.length>1||d.scrollTop>0||e.target.closest('input,select,.chips,#lgpaste'))return;
+    t=null;if(e.touches.length>1||d.scrollTop>0||e.target.closest('input,select,textarea,.chips,#lgpaste'))return;
     t={x:e.touches[0].clientX,y:e.touches[0].clientY,at:e.timeStamp,dy:0,on:false};
   },{passive:true});
   d.addEventListener('touchmove',e=>{
@@ -693,5 +827,6 @@ for(const n of['menu','edit','logos','busy','quick']){
 function snap(){}
 draw();status();
 setTimeout(()=>load().catch(()=>{}),1500);
+look();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(e=>console.error(e));
 </script></body></html>
