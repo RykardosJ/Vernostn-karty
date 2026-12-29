@@ -62,6 +62,16 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 @media(max-width:400px){#sort button{font-size:14px}}
 #sort button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 #list li{position:relative}
+.slide{position:relative;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.slide button{touch-action:pan-y}.slide img{pointer-events:none}
+.under{position:absolute;inset:0;height:84px;display:flex;justify-content:space-between;visibility:hidden;border-radius:20px 20px 0 0;overflow:hidden;background:var(--panel)}
+.end .under{height:80px;border-radius:20px}
+.moved .under{visibility:visible}.moved .card{border-radius:20px;height:80px}
+.under span{align-self:center;padding-left:18px;font-weight:600}
+.under div{display:flex;margin-left:auto}
+.under button{width:88px;height:100%;border-radius:0;padding:0;font-size:15px;background:#55575e;color:#fff}
+.under button+button{background:#c4262e}
+#tip{width:100%;margin-top:12px;min-height:44px;padding:8px 14px;font-size:14px;line-height:1.3;font-weight:400;text-align:left;color:var(--soft);background:var(--panel)}
 .star{position:absolute;top:18px;right:8px;width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--t)}
 .star svg,#vfav svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;display:block}
 .star[aria-pressed=true] svg,#vfav[aria-pressed=true] svg{fill:currentColor}
@@ -71,6 +81,7 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 <div id="sort" role="group" aria-label="Zoradenie" hidden><button data-s="az">Podľa abecedy</button><button data-s="new">Podľa pridania</button><button data-s="use">Často používané</button></div>
 <input id="q" type="search" placeholder="Hľadať kartu" aria-label="Hľadať kartu" autocomplete="off" hidden>
 <button class="line" id="logob2" hidden></button>
+<button id="tip" hidden>Tip: potiahni kartu do strán alebo na nej podrž prst. Ťuknutím tip skryješ.</button>
 <ul id="list"></ul>
 <p id="none" hidden>Takú kartu tu nemáš.</p>
 <section id="empty">
@@ -100,9 +111,10 @@ h1{font-size:34px;font-weight:800;line-height:1.05}
 </div></dialog>
 
 <style>
-#edit,#busy,#menu,#logos{width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:94%;overflow:auto}
+#edit,#busy,#menu,#logos,#quick{width:min(100%,560px);max-width:none;margin:auto auto 0;border-radius:24px 24px 0 0;max-height:94%;overflow:auto}
+#edit::before,#busy::before,#menu::before,#logos::before,#quick::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:8px auto -8px}
 form{display:grid;gap:16px;padding:20px 16px max(20px,env(safe-area-inset-bottom))}
-form h2,#busy h2,#menu h2,#logos h2{font-size:25px;font-weight:800;line-height:1.15}
+form h2,#busy h2,#menu h2,#logos h2,#quick h2{font-size:25px;font-weight:800;line-height:1.15}
 .top{display:flex;justify-content:space-between;align-items:center}.top button{margin-right:-10px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
 label input,label select{height:50px;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px;font-size:17px;font-weight:400}
@@ -121,7 +133,7 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 #prev svg{max-width:100%;height:68px}#prev.sq svg{height:120px}
 #msg{color:var(--err);font-weight:600}#msg:empty{display:none}
 .acts{display:grid;gap:8px}#del{color:var(--err)}
-#busy>div,#menu>div,#logos>div{display:grid;gap:12px;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+#busy>div,#menu>div,#logos>div,#quick>div{display:grid;gap:12px;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
 #undo{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;width:min(92%,420px);display:flex;align-items:center;justify-content:space-between;background:#f1f1f2;color:#1f2023;border-radius:14px;padding:4px 4px 4px 16px;z-index:5;box-shadow:0 4px 18px #0008}#undo button{color:#0a4fc4}
 #lgwho{display:flex;align-items:center;gap:14px;border-radius:16px;padding:14px;background:var(--c);color:var(--t);font-size:23px;font-weight:800}
 #lgwho span{overflow-wrap:anywhere}
@@ -159,6 +171,9 @@ fieldset{border:0;margin:0;padding:0;font-weight:600;font-size:15px}legend{paddi
 <button class="main" id="scan">Skenovať kartu</button><button class="line" id="mpick">Vybrať z fotiek</button><button class="line" id="add">Zadať číslo ručne</button><button class="line" id="logob">Doplniť logá</button><h2 class="sub">Záloha</h2>
 <div class="two"><button class="line" id="backup">Zálohovať</button><button class="line" id="restore">Obnoviť</button></div>
 <p id="bmsg" role="status"></p><button id="mclose">Zrušiť</button>
+</div></dialog>
+<dialog id="quick" aria-labelledby="qname"><div>
+<h2 id="qname"></h2><button class="main" id="qfav"></button><button class="line" id="qedit">Upraviť</button><button class="line" id="qcopy">Kopírovať číslo</button><button id="qclose">Zrušiť</button>
 </div></dialog>
 <dialog id="logos" aria-labelledby="lgtitle"><div>
 <div class="top"><h2 id="lgtitle">Logá kariet</h2><button id="lgend">Hotovo</button></div>
@@ -323,6 +338,7 @@ $('bfile').onchange=async e=>{
 };
 
 /* ---- zoznam ---- */
+let order=[],openRow=null;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3.1 1.1-6.4L2.800 9.600l6.4-.9z"/></svg>';
 $('vfav').innerHTML=STAR;
 const added=id=>parseInt(id.slice(1,9),36)||0; // čas pridania je v id karty
@@ -339,11 +355,13 @@ function draw(){
   const w=$('q').hidden?'':plain($('q').value.trim()),hit=all.filter(([,c])=>plain(c.name).includes(w));
   $('empty').hidden=!!all.length;$('list').hidden=!all.length;$('none').hidden=!all.length||!!hit.length;
   const nf=hit.filter(([,c])=>c.fav).length,cap=t=>el('li',{className:'cap',textContent:t});
+  const ids=hit.map(([i])=>i);
   const rows=hit.map(([id,c],i)=>{
-    const no=String(c.no),k=colorOf(c),b=el('button',{className:'card',onclick:()=>{used(id);openCard(id)}},logo(c,k),el('b',{textContent:c.name}),el('span',{textContent:no.length>4?'•• '+no.slice(-4):no}));
-    const f=el('button',{className:'star',innerHTML:STAR,ariaLabel:'Obľúbená: '+c.name,ariaPressed:!!c.fav,onclick:()=>fav(id)}),li=el('li',{},b,f);
+    const no=String(c.no),k=colorOf(c),b=el('button',{className:'card',onclick:()=>{order=ids;used(id);openCard(id)}},logo(c,k),el('b',{textContent:c.name}),el('span',{textContent:no.length>4?'•• '+no.slice(-4):no}));
+    const f=el('button',{className:'star',innerHTML:STAR,ariaLabel:'Obľúbená: '+c.name,ariaPressed:!!c.fav,onclick:()=>fav(id)}),under=el('div',{className:'under'},el('span',{textContent:c.fav?'Odobrať':'Obľúbiť'}),el('div',{},el('button',{textContent:'Upraviť',tabIndex:-1,onclick:()=>form(id)}),el('button',{textContent:'Vymazať',tabIndex:-1,onclick:()=>remove(id)}))),li=el('li',{},under,el('div',{className:'slide'},b,f));under.ariaHidden='true';li.dataset.id=id;
     paint(li,k);if(i===nf-1||i===hit.length-1)li.className='end';return li});
   if(nf){rows.unshift(cap('Obľúbené'));if(nf<hit.length)rows.splice(nf+1,0,cap('Ostatné karty'))}
+  openRow=null;$('tip').hidden=!all.length||!!S.tip;
   $('list').replaceChildren(...rows);
   const miss=all.filter(([,c])=>!c.logo).length;$('logob').hidden=!miss;$('logob').textContent=$('logob2').textContent='Doplniť logá ('+miss+')';$('logob2').hidden=!miss||!!S.lg;
 }
@@ -357,6 +375,7 @@ function openCard(id){
   $('vname').textContent=c.name;$('num').textContent=pretty(c);paint($('vhead'),colorOf(c));{const l=logo(c,colorOf(c));l.id='vlogo';$('vlogo').replaceWith(l)}
   show($('code'),c.no,F[c.fmt]?c.fmt:'none');$('copy').textContent='Kopírovať číslo';$('vfav').ariaPressed=!!c.fav;
   if(!$('view').open)$('view').showModal();
+  $('view').scrollTop=0;$('view').style.touchAction=$('view').scrollHeight>$('view').clientHeight+2?'pan-y':'none';
   navigator.wakeLock?.request('screen').then(l=>{if($('view').open)lock=l;else l.release()}).catch(()=>{});
 }
 $('view').onclose=()=>{lock?.release().catch(()=>{});lock=null};
@@ -439,11 +458,14 @@ function preview(){
   if(!no)return $('prev').classList.remove('sq'),$('prev').textContent='Tu uvidíš kód karty',false;
   const ok=show($('prev'),no,fmt);if(fmt==='none')$('prev').textContent='Pri otvorení sa ukáže len číslo.';return ok;
 }
+let was='';
+const state=()=>JSON.stringify([$('name').value,$('no').value,$('fmt').value,color,picked,pic]);
 function form(id,d={}){
   ed=id;const c={name:'',no:'',fmt:'auto',color:COL[Object.keys(S.cards).length%8],...S.cards[id],...d};
   $('etitle').textContent=id?'Upraviť kartu':'Nová karta';$('del').hidden=!id;
   $('name').value=c.name;$('no').value=c.no;$('fmt').value=c.fmt;picked=d.picked??(c.own===2||!!c.own&&!brand(c.name));pic=c.logo||'';color=hex(c.color)?c.color:COL[7];named();preview();
   if(!$('edit').open)$('edit').showModal();
+  was=id||!c.no?state():'';
   $('edit').scrollTop=0;if(!id)$('name').focus();
 }
 $('name').oninput=named;
@@ -460,7 +482,8 @@ $('f').onsubmit=e=>{e.preventDefault();
   const id=ed||'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   put(id,{...S.cards[id],name,...n,color,own:picked?2:false,logo:pic});$('edit').close();if(ed)openCard(id)};
 let last=null,ut;
-$('del').onclick=()=>{last=[ed,S.cards[ed]];put(ed,null);$('edit').close();$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,8000)};
+function remove(id){if(!S.cards[id])return;last=[id,S.cards[id]];put(id,null);$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,8000)}
+$('del').onclick=()=>{remove(ed);$('edit').close()};
 $('undob').onclick=()=>{put(...last);$('undo').hidden=true};
 
 /* ---- skenovanie z fotky ---- */
@@ -547,6 +570,126 @@ $('busy').onclose=()=>run++;
 $('bclose').onclick=()=>$('busy').close();
 
 /* ---- štart ---- */
+/* ---- gestá ---- */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const slideTo=(e,from,to,ms=180)=>e.animate([{transform:from},{transform:to}],{duration:calm.matches?0:ms,easing:'ease-out'}).finished.catch(()=>{});
+let eat=false; // po geste sa ťuknutie nepočíta
+addEventListener('pointerdown',()=>eat=false,true);
+addEventListener('click',e=>{if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true);
+const inside=x=>x>20&&x<innerWidth-20; // okraje displeja patria iPhonu
+const learned=()=>{if(!S.tip){S.tip=1;keep();$('tip').hidden=true}};
+$('tip').onclick=learned;
+
+// riadok v zozname: doprava obľúbené, doľava akcie, podržanie menu
+const OPEN=-176;
+function shut(row,anim=true){
+  if(!row)return;const s=row.querySelector('.slide'),from=s.style.transform||'none';if(openRow===row)openRow=null;
+  s.style.transform='';const done=()=>{if(!s.style.transform)row.classList.remove('moved')};
+  anim?slideTo(s,from,'none').then(done):done();
+}
+let g=null;
+const drop=()=>{if(g){clearTimeout(g.t);g=null}};
+$('list').addEventListener('pointerdown',e=>{
+  const s=e.target.closest('.slide');
+  if(g||!e.isPrimary||e.button)return;
+  if(!s)return;const row=s.parentElement;
+  if(openRow&&openRow!==row)shut(openRow);
+  if(!inside(e.clientX))return;
+  g={id:e.pointerId,s,row,x:e.clientX,y:e.clientY,base:openRow===row?OPEN:0,dx:0,on:false};
+  g.t=setTimeout(()=>{const id=row.dataset.id;drop();eat=true;shut(openRow,false);quick(id)},480);
+});
+addEventListener('pointermove',e=>{
+  if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.on){
+    if(Math.hypot(dx,dy)<10)return;
+    clearTimeout(g.t);if(Math.abs(dx)<Math.abs(dy)*1.2)return drop();
+    g.on=true;g.row.classList.add('moved');try{g.s.setPointerCapture(g.id)}catch{}
+  }
+  let x=g.base+dx;if(x<OPEN)x=OPEN+(x-OPEN)*.25;if(x>130)x=130+(x-130)*.25;
+  g.dx=x;g.s.style.transform='translateX('+x+'px)';
+});
+function release(e,cancel){
+  if(!g||e.pointerId!==g.id)return;
+  const o=g;drop();
+  if(!o.on){if(o.base&&!cancel){eat=true;shut(o.row)}return}
+  eat=true;
+  if(cancel)return shut(o.row);
+  learned();
+  if(o.base===0&&o.dx>90)return shut(o.row,false),fav(o.row.dataset.id);
+  if(o.dx<(o.base?-120:-60)){slideTo(o.s,o.s.style.transform,'translateX('+OPEN+'px)');o.s.style.transform='translateX('+OPEN+'px)';openRow=o.row}
+  else shut(o.row);
+}
+addEventListener('pointerup',e=>release(e,false));
+addEventListener('pointercancel',e=>release(e,true));
+$('list').addEventListener('contextmenu',e=>e.preventDefault());
+
+let qid=null;
+function quick(id){
+  const c=S.cards[id];if(!c)return;learned();qid=id;
+  $('qname').textContent=c.name;$('qfav').textContent=c.fav?'Odobrať z obľúbených':'Pridať k obľúbeným';$('qcopy').textContent='Kopírovať číslo';
+  $('quick').showModal();
+}
+$('qclose').onclick=()=>$('quick').close();
+$('qfav').onclick=()=>{$('quick').close();fav(qid)};
+$('qedit').onclick=()=>{$('quick').close();form(qid)};
+$('qcopy').onclick=async()=>{try{await navigator.clipboard.writeText(S.cards[qid].no);$('qcopy').textContent='Skopírované';setTimeout(()=>$('quick').close(),700)}catch{$('qcopy').textContent='Číslo sa nepodarilo skopírovať'}};
+
+// otvorená karta: nadol zavrie, do strán prepne
+const V=$('view'),VI=V.firstElementChild;let v=null,busyV=false;
+V.addEventListener('pointerdown',e=>{if(!v&&!busyV&&e.isPrimary&&!e.button&&inside(e.clientX))v={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,axis:''}});
+V.addEventListener('pointermove',e=>{
+  if(!v||e.pointerId!==v.id)return;const dx=e.clientX-v.x,dy=e.clientY-v.y;
+  if(!v.axis){
+    if(Math.hypot(dx,dy)<10)return;
+    v.axis=Math.abs(dx)>Math.abs(dy)?'x':dy>0?'y':'no';if(v.axis==='no')return;
+    try{V.setPointerCapture(v.id)}catch{}
+  }
+  if(v.axis==='x'){const i=order.indexOf(cur),end=!S.cards[order[i+(dx<0?1:-1)]]||i<0;VI.style.transform='translateX('+(end?dx*.2:dx)+'px)'}
+  if(v.axis==='y')V.style.transform='translateY('+Math.max(0,dy)+'px)';
+});
+async function endV(e,cancel){
+  if(!v||e.pointerId!==v.id)return;const o=v,dx=e.clientX-o.x,dy=e.clientY-o.y,ms=Math.max(1,e.timeStamp-o.at);v=null;
+  if(!o.axis||o.axis==='no')return;
+  eat=true;busyV=true;
+  if(o.axis==='y'){
+    const from=V.style.transform||'none',go=!cancel&&(dy>120||dy>40&&dy/ms>.6);
+    await slideTo(V,from,go?'translateY(100%)':'none');if(go)V.close();V.style.transform='';
+  }else{
+    const from=VI.style.transform||'none',side=dx<0?1:-1,i=order.indexOf(cur),next=i<0?null:order[i+side];
+    if(!cancel&&S.cards[next]&&(Math.abs(dx)>80||Math.abs(dx)>30&&Math.abs(dx)/ms>.5)){
+      await slideTo(VI,from,'translateX('+-side*100+'%)',140);VI.style.transform='';
+      if(V.open){openCard(next);await slideTo(VI,'translateX('+side*100+'%)','none',160)}
+    }else{VI.style.transform='';await slideTo(VI,from,'none')}
+  }
+  busyV=false;
+}
+V.addEventListener('pointerup',e=>endV(e,false));
+V.addEventListener('pointercancel',e=>endV(e,true));
+
+// spodné okná: potiahnutie nadol zavrie
+for(const n of['menu','edit','logos','busy','quick']){
+  const d=$(n);let t=null;
+  d.addEventListener('touchstart',e=>{
+    t=null;if(e.touches.length>1||d.scrollTop>0||e.target.closest('input,select,.chips,#lgpaste'))return;
+    t={x:e.touches[0].clientX,y:e.touches[0].clientY,at:e.timeStamp,dy:0,on:false};
+  },{passive:true});
+  d.addEventListener('touchmove',e=>{
+    if(!t)return;const dx=e.touches[0].clientX-t.x,dy=e.touches[0].clientY-t.y;
+    if(!t.on){if(dy<=0||Math.abs(dx)>dy||e.touches.length>1){t=null;return}if(dy<6){if(e.cancelable)e.preventDefault();return}t.on=true}
+    if(e.cancelable)e.preventDefault();t.dy=Math.max(0,dy);d.style.transform='translateY('+t.dy+'px)';
+  },{passive:false});
+  const end=async(e,cancel)=>{
+    if(!t)return;const o=t;t=null;if(!o.on)return;eat=true;
+    let go=!cancel&&(o.dy>110||o.dy>40&&o.dy/Math.max(1,e.timeStamp-o.at)>.6);
+    if(go&&n==='edit'&&state()!==was){go=false;$('msg').textContent='Máš neuložené zmeny. Ulož kartu, alebo ťukni na Zrušiť.';$('msg').scrollIntoView({block:'nearest'})}
+    const from=d.style.transform;d.style.transform='';
+    if(go){d.style.transform='translateY(100%)';await slideTo(d,from,'translateY(100%)');d.close();d.style.transform=''}
+    else await slideTo(d,from,'none');
+  };
+  d.addEventListener('touchend',e=>end(e,false));d.addEventListener('touchcancel',e=>end(e,true));
+}
+
 function snap(){}
 draw();status();
 setTimeout(()=>load().catch(()=>{}),1500);
